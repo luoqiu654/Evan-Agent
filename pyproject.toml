@@ -1,0 +1,18 @@
+[project]
+name = "evan-agent"
+version = "0.1.0"
+dependencies = [
+  "openai>=1.50.0",
+  "pyyaml>=6.0",
+  "jsonschema>=4.20.0",
+  "python-dotenv>=1.0.0",
+  "streamlit>=1.40.0",
+  "pytest>=8.0.0"
+]
+
+[project.optional-dependencies]
+dev = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

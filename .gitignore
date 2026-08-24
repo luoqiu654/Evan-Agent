@@ -1,0 +1,35 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Trace 运行输出（目录保留，内容忽略）
+traces_output/*.json
+traces_output/**/*.json
+
+# 工具运行时工作区（file_system工具写入目录）
+workspace/
+
+# Chat 会话持久化（app/session_manager 写入：state.json + messages.json）
+sessions/
+
+# 评测报告与结果产物
+eval/eval_report.md
+eval/results/
+eval/report/
+
+# MCP 对照实验报告
+mcp_ext/mcp_eval/mcp_compare_report.md
+
+# 日志文件
+*.log
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example

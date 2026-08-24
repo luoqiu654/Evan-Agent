@@ -1,0 +1,27 @@
+# mcp_ext/mcp_permissions.yaml — MCP 基础工具权限配置
+# 由 mcp_ext/adapter.py 加载：
+# - allowed_tools: 允许接入 core 工具系统的 MCP 远程工具（白名单，"*" 表示全部）
+# - denied_tools : 禁止接入的工具（黑名单，优先级高于白名单）
+# - risk_levels  : 工具风险等级标注（low/medium/high），随 ToolSpec.metadata
+#                  与 trace 记录暴露；high 风险工具默认不接入
+# - deny_high_risk: 是否整体拒绝接入 high 风险工具
+
+allowed_tools:
+  - word_counter
+  - unit_converter
+  - password_generator
+  - char_frequency
+  - slow_echo
+  - flaky_remote_tool
+
+denied_tools: []
+
+risk_levels:
+  word_counter: low
+  unit_converter: low
+  password_generator: medium
+  char_frequency: low
+  slow_echo: low
+  flaky_remote_tool: low
+
+deny_high_risk: true

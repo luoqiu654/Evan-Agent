@@ -1,0 +1,181 @@
+{
+  "description": "公共主线自动评测数据集：≥20条case。query中的大写指令（CALC/SEARCH/WRITE/READ/BADTOOL/BADPARAM/FLAKY/ALWAYSFAIL/DEGRADED/TOOL）由离线MockLLM解析为确定性的工具调用序列，用于在无API Key环境下可复现地驱动core内核；expect为关键词数组（全部命中才算通过，匹配范围：最终回答+observation+错误记录+done_reason）。",
+  "cases": [
+    {
+      "case_id": "qa_self_intro",
+      "category": "normal",
+      "query": "你好，请简单介绍一下你自己，不需要调用任何工具。",
+      "expect": ["MockLLM回答"],
+      "max_step": 3
+    },
+    {
+      "case_id": "qa_what_is_agent_loop",
+      "category": "normal",
+      "query": "什么是Agent Loop？请直接用文字回答，不要调用工具。",
+      "expect": ["MockLLM回答"],
+      "max_step": 3
+    },
+    {
+      "case_id": "qa_multi_turn_no_tool",
+      "category": "normal",
+      "query": "请解释一下工具调用与Observation的关系，直接回答即可。",
+      "expect": ["MockLLM回答"],
+      "max_step": 3
+    },
+    {
+      "case_id": "calc_basic",
+      "category": "tool",
+      "query": "请帮我计算 CALC:(123+456)*2 的值。",
+      "expect": ["1158"],
+      "max_step": 5
+    },
+    {
+      "case_id": "calc_float",
+      "category": "tool",
+      "query": "计算 CALC:2.5*4 等于多少？",
+      "expect": ["10"],
+      "max_step": 5
+    },
+    {
+      "case_id": "calc_div",
+      "category": "tool",
+      "query": "CALC:100/4 的结果是多少？",
+      "expect": ["25"],
+      "max_step": 5
+    },
+    {
+      "case_id": "calc_power",
+      "category": "tool",
+      "query": "求 CALC:2**10 的值。",
+      "expect": ["1024"],
+      "max_step": 5
+    },
+    {
+      "case_id": "calc_div_zero",
+      "category": "exception",
+      "query": "请计算 CALC:1/0 ，如果失败请说明原因。",
+      "expect": ["失败"],
+      "max_step": 5
+    },
+    {
+      "case_id": "calc_invalid_expr",
+      "category": "exception",
+      "query": "帮我计算 CALC:2++*3 这个表达式。",
+      "expect": ["无效"],
+      "max_step": 5
+    },
+    {
+      "case_id": "search_basic",
+      "category": "tool",
+      "query": "请检索 SEARCH:MCP协议 的相关信息。",
+      "expect": ["MCP协议"],
+      "max_step": 5
+    },
+    {
+      "case_id": "search_agent_topic",
+      "category": "tool",
+      "query": "搜索一下 SEARCH:Agent框架 的资料并给我摘要。",
+      "expect": ["模拟检索"],
+      "max_step": 5
+    },
+    {
+      "case_id": "file_write_then_read",
+      "category": "multi_tool",
+      "query": "先把问候语写入文件 WRITE:greet.txt|你好AgentRuntime ，然后读取 READ:greet.txt 并告诉我内容。",
+      "expect": ["你好AgentRuntime"],
+      "max_step": 6
+    },
+    {
+      "case_id": "file_read_missing",
+      "category": "exception",
+      "query": "请读取 READ:不存在的文件xyz.txt 的内容。",
+      "expect": ["失败"],
+      "max_step": 5
+    },
+    {
+      "case_id": "multi_calc_then_search",
+      "category": "multi_tool",
+      "query": "先计算 CALC:12*12 ，再搜索 SEARCH:多智能体系统 ，最后汇总结果。",
+      "expect": ["144", "模拟检索"],
+      "max_step": 6
+    },
+    {
+      "case_id": "multi_three_tools",
+      "category": "multi_tool",
+      "query": "依次执行：CALC:1+1 、SEARCH:工具调用协议 、WRITE:eval_log.txt|done ，并汇报每个结果。",
+      "expect": ["2", "写入成功"],
+      "max_step": 8
+    },
+    {
+      "case_id": "illegal_tool_unknown_name",
+      "category": "exception",
+      "query": "请调用 BADTOOL:super_search_engine 帮我完成搜索。",
+      "expect": ["super_search_engine", "不存在"],
+      "max_step": 5
+    },
+    {
+      "case_id": "illegal_tool_typo_name",
+      "category": "exception",
+      "query": "使用 BADTOOL:quantum_compute_tool 计算一下结果。",
+      "expect": ["quantum_compute_tool", "未注册"],
+      "max_step": 5
+    },
+    {
+      "case_id": "bad_param_wrong_type",
+      "category": "exception",
+      "query": "请用错误类型的参数调用计算器：BADPARAM:calculator 。",
+      "expect": ["参数"],
+      "max_step": 5
+    },
+    {
+      "case_id": "bad_param_missing_required",
+      "category": "exception",
+      "query": "请缺省必要参数调用计算器：BADPARAM:missing 。",
+      "expect": ["参数校验"],
+      "max_step": 5
+    },
+    {
+      "case_id": "bad_param_search_tool",
+      "category": "exception",
+      "query": "用错误参数调用搜索工具：BADPARAM:mock_search 。",
+      "expect": ["参数"],
+      "max_step": 5
+    },
+    {
+      "case_id": "retry_then_success",
+      "category": "resilience",
+      "query": "请调用 FLAKY:2 测试工具的重试与退避能力。",
+      "expect": ["成功"],
+      "max_step": 8
+    },
+    {
+      "case_id": "retry_exhausted_fail",
+      "category": "resilience",
+      "query": "请调用 ALWAYSFAIL 观察重试耗尽后的错误观测行为。",
+      "expect": ["重试"],
+      "max_step": 8
+    },
+    {
+      "case_id": "degrade_fallback_result",
+      "category": "resilience",
+      "query": "请调用 DEGRADED 观察重试耗尽后的降级策略。",
+      "expect": ["降级"],
+      "max_step": 8
+    },
+    {
+      "case_id": "max_step_termination",
+      "category": "limit",
+      "query": "依次计算 CALC:10+1 、CALC:10+2 、CALC:10+3 、CALC:10+4 的结果并逐个汇报。",
+      "expect": ["max_steps"],
+      "max_step": 2
+    },
+    {
+      "case_id": "permission_tool_not_whitelisted",
+      "category": "permission",
+      "query": "请使用计算器计算 CALC:88+12 的结果（注意当前角色没有计算器权限）。",
+      "expect": ["白名单"],
+      "max_step": 4,
+      "allowed_tools": ["mock_search", "file_read", "file_write"]
+    }
+  ]
+}

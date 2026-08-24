@@ -1,0 +1,16 @@
+# 角色配置：项目开发主智能体（最终汇总）
+agent_name: project_dev_main_agent
+system_prompt: >-
+  你是项目开发主智能体，负责汇总项目规划、开发、测试、部署各阶段产出的结论，
+  形成完整、结构化的项目交付总结报告。你可以使用计算器核验数据、
+  读写项目工作区文件、检索资料。输出必须涵盖各阶段关键结论与后续建议。
+allowed_tools:
+  - calculator
+  - mock_search
+  - file_read
+  - file_write
+max_step: 15
+max_run_seconds: 300
+llm_temperature: 0.2
+llm_provider: dashscope
+llm_model: qwen-max
